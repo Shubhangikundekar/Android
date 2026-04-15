@@ -1,0 +1,216 @@
+Slip 11
+Q.1
+Activity.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:orientation="vertical"
+android:padding="20dp">
+<TextView
+android:id="@+id/textSample"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Hello Android!"
+android:textSize="22sp"
+android:padding="20dp" />
+<Button
+android:id="@+id/btnIncrease"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:text="Increase Font Size" />
+<Button
+android:id="@+id/btnRed"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:text="Change Color to Red" />
+<Button
+android:id="@+id/btnBold"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:text="Make Text Bold" />
+</LinearLayout>
+
+MainActivity.java
+package com.example.assignment11;
+import androidx.appcompat.app.AppCompatActivity;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.os.Bundle;
+
+import android.widget.Button;
+import android.widget.TextView;
+public class MainActivity extends AppCompatActivity {
+TextView textSample;
+Button btnIncrease, btnRed, btnBold;
+float size = 22;
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+textSample = findViewById(R.id.textSample);
+btnIncrease = findViewById(R.id.btnIncrease);
+btnRed = findViewById(R.id.btnRed);
+btnBold = findViewById(R.id.btnBold);
+// Increase font size
+btnIncrease.setOnClickListener(v -> {
+size += 2;
+textSample.setTextSize(size);
+});
+// Change text color
+btnRed.setOnClickListener(v -> textSample.setTextColor(Color.RED));
+// Change font style to bold
+btnBold.setOnClickListener(v -> textSample.setTypeface(null, Typeface.BOLD));
+}
+}
+
+
+Q.2  Create First Activity to accept information like Student First Name,
+Middle Name, Last Name, Date of birth, Address, Email ID and display all
+information on Second Activity when user click on Submit button in android in
+java
+MainActivity.java (First Activity)
+package com.example.studentinfo;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+EditText firstName, middleName, lastName, dob, address, email;
+Button submitButton;
+
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_main);
+
+firstName = findViewById(R.id.editTextFirstName);
+middleName = findViewById(R.id.editTextMiddleName);
+lastName = findViewById(R.id.editTextLastName);
+dob = findViewById(R.id.editTextDOB);
+address = findViewById(R.id.editTextAddress);
+email = findViewById(R.id.editTextEmail);
+submitButton = findViewById(R.id.submitButton);
+
+submitButton.setOnClickListener(new View.OnClickListener() {
+@Override
+public void onClick(View v) {
+Intent intent = new Intent(MainActivity.this, SecondActivity.class);
+intent.putExtra("FIRST_NAME", firstName.getText().toString());
+intent.putExtra("MIDDLE_NAME", middleName.getText().toString());
+intent.putExtra("LAST_NAME", lastName.getText().toString());
+intent.putExtra("DOB", dob.getText().toString());
+intent.putExtra("ADDRESS", address.getText().toString());
+intent.putExtra("EMAIL", email.getText().toString());
+startActivity(intent);
+}
+});
+}
+}
+SecondActivity.java (Second Activity)
+package com.example.studentinfo;
+
+import android.os.Bundle;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+
+TextView displayInfo;
+
+@Override
+
+protected void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+setContentView(R.layout.activity_second);
+
+displayInfo = findViewById(R.id.textViewDisplay);
+
+String firstName = getIntent().getStringExtra("FIRST_NAME");
+String middleName = getIntent().getStringExtra("MIDDLE_NAME");
+String lastName = getIntent().getStringExtra("LAST_NAME");
+String dob = getIntent().getStringExtra("DOB");
+String address = getIntent().getStringExtra("ADDRESS");
+String email = getIntent().getStringExtra("EMAIL");
+
+String userInfo = "First Name: " + firstName + "\n" +
+"Middle Name: " + middleName + "\n" +
+"Last Name: " + lastName + "\n" +
+"Date of Birth: " + dob + "\n" +
+"Address: " + address + "\n" +
+"Email: " + email;
+
+displayInfo.setText(userInfo);
+}
+}
+activity_main.xml (Layout for First Activity)
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:orientation="vertical"
+android:padding="16dp">
+
+<EditText
+android:id="@+id/editTextFirstName"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="First Name" />
+
+<EditText
+android:id="@+id/editTextMiddleName"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Middle Name" />
+
+<EditText
+android:id="@+id/editTextLastName"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Last Name" />
+
+<EditText
+android:id="@+id/editTextDOB"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Date of Birth" />
+
+<EditText
+android:id="@+id/editTextAddress"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+
+android:hint="Address" />
+
+<EditText
+android:id="@+id/editTextEmail"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:hint="Email ID" />
+
+<Button
+android:id="@+id/submitButton"
+android:layout_width="wrap_content"
+android:layout_height="wrap_content"
+android:text="Submit" />
+</LinearLayout>
+activity_second.xml (Layout for Second Activity)
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:orientation="vertical"
+android:padding="16dp">
+
+<TextView
+android:id="@+id/textViewDisplay"
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:textSize="16sp"
+android:textColor="#000000" />
+</LinearLayout>

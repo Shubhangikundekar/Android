@@ -1,0 +1,116 @@
+Slip 14
+Q.1 
+activity_main.xml 
+ <?xml version="1.0" encoding="utf-8"?> 
+ <android.support.constraint.ConstraintLayout xmlns:android="http://schemas.android .com/apk/res/android"  
+ xmlns:app="http://schemas.android.com/apk/res-auto"  
+ xmlns:tools="http://schemas.android.com/tools"  
+ android:layout_width="match_parent"  
+ android:layout_height="match_parent"  
+ tools:context="example.javatpoint.com.activitylifecycle.MainActivity">  8.  
+ <TextView  
+ android:layout_width="wrap_content"  
+ android:layout_height="wrap_content"  
+ android:text="Hello World!"  
+ app:layout_constraintBottom_toBottomOf="parent"  
+ app:layout_constraintLeft_toLeftOf="parent"  
+ app:layout_constraintRight_toRightOf="parent"  
+ app:layout_constraintTop_toTopOf="parent" />  
+  
+</android.support.constraint.ConstraintLayout>  
+
+MainActivity.java 
+ package example.javatpoint.com.activitylifecycle;  
+  
+ import android.app.Activity;  
+ import android.os.Bundle;  
+ import android.util.Log;  
+  
+ public class MainActivity extends Activity {  
+  
+ @Override  
+ protected void onCreate(Bundle savedInstanceState) {  
+ super.onCreate(savedInstanceState);  
+ setContentView(R.layout.activity_main);  
+ Log.d("lifecycle","onCreate invoked");  
+ }  
+ @Override  
+ protected void onStart() {  
+ super.onStart();  
+ Log.d("lifecycle","onStart invoked");  
+ }  
+ @Override  
+ protected void onResume() { 
+ super.onResume();  
+ Log.d("lifecycle","onResume invoked");  
+ }  
+ @Override  
+ protected void onPause() {  
+ super.onPause();  
+ Log.d("lifecycle","onPause invoked");  
+ }  
+ @Override  
+ protected void onStop() {  
+ super.onStop();  
+ Log.d("lifecycle","onStop invoked");  
+ }  
+ @Override  
+ protected void onRestart() {  
+ super.onRestart();  
+ Log.d("lifecycle","onRestart invoked");  
+ }  
+ @Override  
+ protected void onDestroy() {  
+ super.onDestroy();  
+ Log.d("lifecycle","onDestroy invoked");  
+ }  
+} 
+
+
+Q.2 Create above layout which is changing android spinner text size. 
+Create a Custom Layout for Spinner Items 
+Create a new XML file in res/layout/ (e.g., spinner_item.xml): 
+<?xml version="1.0" encoding="utf-8"?> 
+<TextView  
+xmlns:android="http://schemas.android.com/apk/res/android"  android:layout_width="match_parent" 
+ android:layout_height="wrap_content" 
+ android:textSize="18sp" 
+ android:padding="10dp" 
+ android:textColor="#000" 
+ android:gravity="center"/>
+2. Create Another Layout for Dropdown Items 
+Create another XML file in res/layout/ (e.g.,  
+spinner_dropdown_item.xml): 
+<?xml version="1.0" encoding="utf-8"?> 
+<TextView  
+xmlns:android="http://schemas.android.com/apk/res/android"  android:layout_width="match_parent" 
+ android:layout_height="wrap_content" 
+ android:textSize="22sp" 
+ android:padding="15dp" 
+ android:textColor="#000" 
+ android:gravity="center"/> 
+3. Update the Spinner in activity_main.xml 
+<Spinner 
+ android:id="@+id/spinner" 
+ android:layout_width="wrap_content" 
+ android:layout_height="wrap_content" 
+ android:layout_margin="20dp"/> 
+4. Set Custom Adapter in MainActivity.java 
+import android.os.Bundle; 
+import android.view.View; 
+import android.widget.ArrayAdapter; 
+import android.widget.Spinner; 
+import androidx.appcompat.app.AppCompatActivity;
+public class MainActivity extends AppCompatActivity { 
+ @Override 
+ protected void onCreate(Bundle savedInstanceState) {  super.onCreate(savedInstanceState); 
+ setContentView(R.layout.activity_main); 
+ Spinner spinner = findViewById(R.id.spinner); 
+ String[] coffeeTypes = {"Filter", "Americano", "Latte",  "Espresso", "Cappuccino", "Mocha", "Skinny Latte", "Espresso  Corretto"}; 
+ ArrayAdapter<String> adapter = new ArrayAdapter<>(this,  R.layout.spinner_item, coffeeTypes); 
+  
+adapter.setDropDownViewResource(R.layout.spinner_dropdown_ite m); 
+ spinner.setAdapter(adapter); 
+ } 
+} 
+ 

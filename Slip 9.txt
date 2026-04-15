@@ -1,0 +1,308 @@
+Slip 9
+Q1.Write an Android application to accept two numbers from the user, and display them, but
+reject input if both numbers are greater than 10 and asks for two new numbers.
+activity_main.xml
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/num1"
+        android:hint="Enter First Number"
+        android:inputType="number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <EditText
+        android:id="@+id/num2"
+        android:hint="Enter Second Number"
+        android:inputType="number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Button
+        android:id="@+id/btnCheck"
+        android:text="Submit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/tvResult"
+        android:textSize="20sp"
+        android:paddingTop="20dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
+MainActivity.java
+package com.example.numbercheck;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText num1, num2;
+    Button btnCheck;
+    TextView tvResult;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        num1 = findViewById(R.id.num1);
+        num2 = findViewById(R.id.num2);
+        btnCheck = findViewById(R.id.btnCheck);
+        tvResult = findViewById(R.id.tvResult);
+
+        btnCheck.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                String n1Str = num1.getText().toString();
+                String n2Str = num2.getText().toString();
+
+                if (n1Str.isEmpty() || n2Str.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "Enter both numbers", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                int n1 = Integer.parseInt(n1Str);
+                int n2 = Integer.parseInt(n2Str);
+
+                if (n1 > 10 && n2 > 10) {
+                    Toast.makeText(MainActivity.this, "Both numbers > 10. Enter new values!", Toast.LENGTH_LONG).show();
+                    
+                    // Clear inputs
+                    num1.setText("");
+                    num2.setText("");
+                    tvResult.setText("");
+                } else {
+                    tvResult.setText("Number 1: " + n1 + "\nNumber 2: " + n2);
+                }
+            }
+        });
+    }
+}
+
+
+
+
+Q2. Create table Company (id, name, address, phno). Create Application for Performing the
+following operation on the table.
+a) Insert New Company details.
+b) Show All Company details
+
+
+DatabaseHelper.java (Handles SQLite Operations)
+
+package com.example.companyapp;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.SQLException;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class DatabaseHelper extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "CompanyDB";
+    private static final int DATABASE_VERSION = 1;
+    private static final String TABLE_COMPANY = "Company";
+
+    private static final String COLUMN_ID = "id";
+    private static final String COLUMN_NAME = "name";
+    private static final String COLUMN_ADDRESS = "address";
+    private static final String COLUMN_PHNO = "phno";
+
+    public DatabaseHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        String CREATE_TABLE = "CREATE TABLE " + TABLE_COMPANY + " (" +
+                COLUMN_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COLUMN_NAME + " TEXT, " +
+                COLUMN_ADDRESS + " TEXT, " +
+                COLUMN_PHNO + " TEXT)";
+        db.execSQL(CREATE_TABLE);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_COMPANY);
+        onCreate(db);
+    }
+
+    public void insertCompany(String name, String address, String phno) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COLUMN_NAME, name);
+        values.put(COLUMN_ADDRESS, address);
+        values.put(COLUMN_PHNO, phno);
+
+        db.insert(TABLE_COMPANY, null, values);
+        db.close();
+    }
+
+    public List<String> getAllCompanies() {
+        List<String> companyList = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT * FROM " + TABLE_COMPANY, null);
+
+        if (cursor.moveToFirst()) {
+            do {
+                String company = "ID: " + cursor.getInt(0) + 
+                                 "\nName: " + cursor.getString(1) + 
+                                 "\nAddress: " + cursor.getString(2) + 
+                                 "\nPhone: " + cursor.getString(3);
+                companyList.add(company);
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+        return companyList;
+    }
+}
+2️⃣ MainActivity.java (Handles UI and User Actions)
+This file provides a UI for users to add and view company details.
+package com.example.companyapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText etName, etAddress, etPhno;
+    Button btnAdd, btnShow;
+    ListView listView;
+    DatabaseHelper dbHelper;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        etName = findViewById(R.id.etName);
+        etAddress = findViewById(R.id.etAddress);
+        etPhno = findViewById(R.id.etPhno);
+        btnAdd = findViewById(R.id.btnAdd);
+        btnShow = findViewById(R.id.btnShow);
+        listView = findViewById(R.id.listView);
+        dbHelper = new DatabaseHelper(this);
+
+        btnAdd.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String name = etName.getText().toString();
+                String address = etAddress.getText().toString();
+                String phno = etPhno.getText().toString();
+
+                if (name.isEmpty() || address.isEmpty() || phno.isEmpty()) {
+                    Toast.makeText(MainActivity.this, "All fields are required", Toast.LENGTH_SHORT).show();
+                } else {
+                    dbHelper.insertCompany(name, address, phno);
+                    Toast.makeText(MainActivity.this, "Company Added!", Toast.LENGTH_SHORT).show();
+                    etName.setText("");
+                    etAddress.setText("");
+                    etPhno.setText("");
+                }
+            }
+        });
+
+        btnShow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                List<String> companies = dbHelper.getAllCompanies();
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(MainActivity.this, android.R.layout.simple_list_item_1, companies);
+                listView.setAdapter(adapter);
+            }
+        });
+    }
+}
+3️⃣ activity_main.xml (User Interface)
+This XML layout file defines the UI for adding and displaying company details.
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <EditText
+        android:id="@+id/etName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Company Name" />
+
+    <EditText
+        android:id="@+id/etAddress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Address" />
+
+    <EditText
+        android:id="@+id/etPhno"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Phone Number"
+        android:inputType="phone" />
+
+    <Button
+        android:id="@+id/btnAdd"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Add Company" />
+
+    <Button
+        android:id="@+id/btnShow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Show Companies" />
+
+    <ListView
+        android:id="@+id/listView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+</LinearLayout>
+4️⃣ AndroidManifest.xml (Permissions)
+Ensure the app has permissions for reading/writing to a database.
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.companyapp">
+
+    <application
+        android:allowBackup="true"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar"
+        android:label="Company App">
+        <activity android:name=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+
+

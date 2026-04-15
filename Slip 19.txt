@@ -1,0 +1,499 @@
+Slip 19
+Q.1
+MainActivity.java 
+This is the main logic where we toggle the light bulb image. package com.example.lightbulb; 
+import android.os.Bundle; 
+import android.view.View; 
+import android.widget.Button; 
+import android.widget.ImageView; 
+import androidx.appcompat.app.AppCompatActivity; 
+public class MainActivity extends AppCompatActivity {  private boolean isOn = false; // Initial bulb state 
+ @Override 
+ protected void onCreate(Bundle savedInstanceState) {  super.onCreate(savedInstanceState); 
+ setContentView(R.layout.activity_main); 
+ ImageView bulbImage = findViewById(R.id.bulbImage);  Button toggleButton = findViewById(R.id.toggleButton);
+ // Set button click listener 
+ toggleButton.setOnClickListener(new View.OnClickListener() {  @Override 
+ public void onClick(View view) { 
+ if (isOn) { 
+ bulbImage.setImageResource(R.drawable.bulb_off); // Bulb off  toggleButton.setText("Turn ON"); 
+ isOn = false; 
+ } else { 
+ bulbImage.setImageResource(R.drawable.bulb_on); // Bulb on  toggleButton.setText("Turn OFF"); 
+ isOn = true; 
+ } 
+ } 
+ }); 
+ } 
+} 
+2. activity_main.xml 
+Design the layout with an ImageView and a Button. 
+<?xml version="1.0" encoding="utf-8"?> 
+<LinearLayout  
+xmlns:android="http://schemas.android.com/apk/res/android"  android:layout_width="match_parent" 
+ android:layout_height="match_parent"
+ android:orientation="vertical" 
+ android:gravity="center" 
+ android:padding="20dp"> 
+ <ImageView 
+ android:id="@+id/bulbImage" 
+ android:layout_width="200dp" 
+ android:layout_height="200dp" 
+ android:src="@drawable/bulb_off" 
+ android:contentDescription="Bulb Image"/> 
+ <Button 
+ android:id="@+id/toggleButton" 
+ android:layout_width="wrap_content" 
+ android:layout_height="wrap_content" 
+ android:text="Turn ON" 
+ android:layout_marginTop="30dp"/> 
+</LinearLayout> 
+3. Drawable Images 
+Place these two images inside the res/drawable folder: 
+∙ bulb_on.png (Glowing bulb image) 
+∙ bulb_off.png (Non-glowing bulb image) 
+Q.2 create application to send sms message. After sending message display delivery report of message.
+MainActivity.java
+package com.example.smsapp;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.telephony.SmsManager;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    // UI Components
+    EditText  etPhoneNumber, etMessage;
+    Button    btnSendSMS;
+    TextView  tvDeliveryReport, tvStatus;
+
+    // Constants
+    private static final int    SMS_PERMISSION_CODE = 100;
+    private static final String SMS_SENT            = "SMS_SENT";
+    private static final String SMS_DELIVERED       = "SMS_DELIVERED";
+
+    // Broadcast Receivers
+    BroadcastReceiver sentReceiver;
+    BroadcastReceiver deliveredReceiver;
+
+    // ─────────────────────────────────────────────────────────────────────────
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // Bind UI
+        etPhoneNumber    = findViewById(R.id.etPhoneNumber);
+        etMessage        = findViewById(R.id.etMessage);
+        btnSendSMS       = findViewById(R.id.btnSendSMS);
+        tvDeliveryReport = findViewById(R.id.tvDeliveryReport);
+        tvStatus         = findViewById(R.id.tvStatus);
+
+        // Hide report card initially
+        tvDeliveryReport.setVisibility(View.GONE);
+        tvStatus.setVisibility(View.GONE);
+
+        btnSendSMS.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String phone   = etPhoneNumber.getText().toString().trim();
+                String message = etMessage.getText().toString().trim();
+
+                // ── Validation ──────────────────────────────────────────────
+                if (phone.isEmpty()) {
+                    etPhoneNumber.setError("Phone number is required!");
+                    etPhoneNumber.requestFocus();
+                    return;
+                }
+                if (phone.length() < 10) {
+                    etPhoneNumber.setError("Enter a valid phone number!");
+                    etPhoneNumber.requestFocus();
+                    return;
+                }
+                if (message.isEmpty()) {
+                    etMessage.setError("Message cannot be empty!");
+                    etMessage.requestFocus();
+                    return;
+                }
+
+                // ── Permission Check ────────────────────────────────────────
+                if (ContextCompat.checkSelfPermission(MainActivity.this,
+                        Manifest.permission.SEND_SMS)
+                        == PackageManager.PERMISSION_GRANTED) {
+                    sendSMS(phone, message);
+                } else {
+                    ActivityCompat.requestPermissions(
+                            MainActivity.this,
+                            new String[]{Manifest.permission.SEND_SMS},
+                            SMS_PERMISSION_CODE
+                    );
+                }
+            }
+        });
+    }
+
+    // ─── Send SMS ─────────────────────────────────────────────────────────────
+    private void sendSMS(String phoneNumber, String message) {
+
+        // Show sending status
+        tvStatus.setVisibility(View.VISIBLE);
+        tvStatus.setText("⏳ Sending SMS...");
+        tvStatus.setTextColor(getResources().getColor(android.R.color.holo_orange_dark));
+        tvDeliveryReport.setVisibility(View.GONE);
+
+        // ── Sent PendingIntent ───────────────────────────────────────────────
+        Intent sentIntent = new Intent(SMS_SENT);
+        PendingIntent sentPI = PendingIntent.getBroadcast(
+                this, 0, sentIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        // ── Delivered PendingIntent ──────────────────────────────────────────
+        Intent deliveredIntent = new Intent(SMS_DELIVERED);
+        PendingIntent deliveredPI = PendingIntent.getBroadcast(
+                this, 0, deliveredIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        // ── Sent BroadcastReceiver ───────────────────────────────────────────
+        sentReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                switch (getResultCode()) {
+                    case Activity.RESULT_OK:
+                        tvStatus.setText("✅ SMS Sent Successfully!");
+                        tvStatus.setTextColor(
+                                getResources().getColor(android.R.color.holo_green_dark));
+                        showDeliveryReport(phoneNumber, message, "Sent", true);
+                        break;
+
+                    case SmsManager.RESULT_ERROR_GENERIC_FAILURE:
+                        tvStatus.setText("❌ Send Failed: Generic Error");
+                        tvStatus.setTextColor(
+                                getResources().getColor(android.R.color.holo_red_dark));
+                        showDeliveryReport(phoneNumber, message, "Failed – Generic Error", false);
+                        break;
+
+                    case SmsManager.RESULT_ERROR_NO_SERVICE:
+                        tvStatus.setText("❌ Send Failed: No Service");
+                        tvStatus.setTextColor(
+                                getResources().getColor(android.R.color.holo_red_dark));
+                        showDeliveryReport(phoneNumber, message, "Failed – No Service", false);
+                        break;
+
+                    case SmsManager.RESULT_ERROR_NULL_PDU:
+                        tvStatus.setText("❌ Send Failed: Null PDU");
+                        tvStatus.setTextColor(
+                                getResources().getColor(android.R.color.holo_red_dark));
+                        showDeliveryReport(phoneNumber, message, "Failed – Null PDU", false);
+                        break;
+
+                    case SmsManager.RESULT_ERROR_RADIO_OFF:
+                        tvStatus.setText("❌ Send Failed: Radio Off");
+                        tvStatus.setTextColor(
+                                getResources().getColor(android.R.color.holo_red_dark));
+                        showDeliveryReport(phoneNumber, message, "Failed – Radio Off", false);
+                        break;
+                }
+            }
+        };
+
+        // ── Delivered BroadcastReceiver ──────────────────────────────────────
+        deliveredReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                switch (getResultCode()) {
+                    case Activity.RESULT_OK:
+                        tvStatus.setText("📬 SMS Delivered to Recipient!");
+                        tvStatus.setTextColor(
+                                getResources().getColor(android.R.color.holo_green_dark));
+                        appendDeliveryStatus("Delivered to recipient ✅");
+                        break;
+
+                    case Activity.RESULT_CANCELED:
+                        tvStatus.setText("⚠️ SMS Not Delivered");
+                        tvStatus.setTextColor(
+                                getResources().getColor(android.R.color.holo_orange_dark));
+                        appendDeliveryStatus("Not delivered to recipient ⚠️");
+                        break;
+                }
+            }
+        };
+
+        // ── Register Receivers ───────────────────────────────────────────────
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(sentReceiver,
+                    new IntentFilter(SMS_SENT), Context.RECEIVER_NOT_EXPORTED);
+            registerReceiver(deliveredReceiver,
+                    new IntentFilter(SMS_DELIVERED), Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(sentReceiver,     new IntentFilter(SMS_SENT));
+            registerReceiver(deliveredReceiver, new IntentFilter(SMS_DELIVERED));
+        }
+
+        // ── Send SMS via SmsManager ──────────────────────────────────────────
+        try {
+            SmsManager smsManager;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                smsManager = this.getSystemService(SmsManager.class);
+            } else {
+                smsManager = SmsManager.getDefault();
+            }
+            smsManager.sendTextMessage(phoneNumber, null, message, sentPI, deliveredPI);
+
+        } catch (Exception e) {
+            tvStatus.setText("❌ Error: " + e.getMessage());
+            tvStatus.setTextColor(getResources().getColor(android.R.color.holo_red_dark));
+            Toast.makeText(this, "SMS Failed: " + e.getMessage(),
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // ─── Show Delivery Report Card ────────────────────────────────────────────
+    private void showDeliveryReport(String phone, String message,
+                                    String status, boolean success) {
+        tvDeliveryReport.setVisibility(View.VISIBLE);
+
+        String timestamp = new java.text.SimpleDateFormat(
+                "dd-MM-yyyy  hh:mm:ss a",
+                java.util.Locale.getDefault()
+        ).format(new java.util.Date());
+
+        String report =
+                "━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                "       📋 DELIVERY REPORT\n"  +
+                "━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+                "📱 To         : " + phone   + "\n\n" +
+                "💬 Message : " + message + "\n\n"    +
+                "📊 Status    : " + status  + "\n\n"  +
+                "🕐 Time       : " + timestamp + "\n\n" +
+                "━━━━━━━━━━━━━━━━━━━━━━━━";
+
+        tvDeliveryReport.setText(report);
+        tvDeliveryReport.setBackgroundColor(getResources().getColor(
+                success ? android.R.color.holo_green_light
+                        : android.R.color.holo_red_light));
+    }
+
+    // ─── Append Delivery Status to Report ────────────────────────────────────
+    private void appendDeliveryStatus(String deliveryStatus) {
+        String current = tvDeliveryReport.getText().toString();
+        // Replace last line and re-append delivery confirmation
+        tvDeliveryReport.setText(current + "\n📬 Delivery : " + deliveryStatus + "\n"
+                + "━━━━━━━━━━━━━━━━━━━━━━━━");
+    }
+
+    // ─── Permission Result ────────────────────────────────────────────────────
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == SMS_PERMISSION_CODE) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                sendSMS(
+                        etPhoneNumber.getText().toString().trim(),
+                        etMessage.getText().toString().trim()
+                );
+            } else {
+                Toast.makeText(this,
+                        "Permission Denied! Cannot send SMS.",
+                        Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    // ─── Unregister Receivers on Destroy ─────────────────────────────────────
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        try {
+            if (sentReceiver     != null) unregisterReceiver(sentReceiver);
+            if (deliveredReceiver != null) unregisterReceiver(deliveredReceiver);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+activity_main.xml
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F0F4FF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- ── Title ──────────────────────────────────────────────────── -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📨 SMS Messenger"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#1565C0"
+            android:gravity="center"
+            android:paddingTop="10dp"
+            android:paddingBottom="24dp"/>
+
+        <!-- ── Card: Input Form ───────────────────────────────────────── -->
+        <androidx.cardview.widget.CardView
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardElevation="6dp"
+            app:cardCornerRadius="12dp"
+            android:layout_marginBottom="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="#FFFFFF">
+
+                <!-- Phone Label -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📱 Recipient Phone Number"
+                    android:textStyle="bold"
+                    android:textColor="#1565C0"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="6dp"/>
+
+                <!-- Phone Input -->
+                <EditText
+                    android:id="@+id/etPhoneNumber"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Enter phone number"
+                    android:inputType="phone"
+                    android:textSize="15sp"
+                    android:padding="12dp"
+                    android:backgroundTint="#1565C0"
+                    android:layout_marginBottom="16dp"/>
+
+                <!-- Message Label -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="💬 Message"
+                    android:textStyle="bold"
+                    android:textColor="#1565C0"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="6dp"/>
+
+                <!-- Message Input -->
+                <EditText
+                    android:id="@+id/etMessage"
+                    android:layout_width="match_parent"
+                    android:layout_height="120dp"
+                    android:hint="Type your message here..."
+                    android:inputType="textMultiLine"
+                    android:gravity="top"
+                    android:textSize="15sp"
+                    android:padding="12dp"
+                    android:backgroundTint="#1565C0"
+                    android:layout_marginBottom="20dp"/>
+
+                <!-- Send Button -->
+                <Button
+                    android:id="@+id/btnSendSMS"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="📤  SEND SMS"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#1565C0"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:padding="14dp"/>
+
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
+        <!-- ── Sending Status ─────────────────────────────────────────── -->
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="10dp"
+            android:layout_marginBottom="16dp"
+            android:visibility="gone"/>
+
+        <!-- ── Delivery Report Card ───────────────────────────────────── -->
+        <androidx.cardview.widget.CardView
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardElevation="6dp"
+            app:cardCornerRadius="12dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:id="@+id/tvDeliveryReport"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="14sp"
+                android:textColor="#212121"
+                android:fontFamily="monospace"
+                android:padding="16dp"
+                android:lineSpacingExtra="4dp"
+                android:visibility="gone"/>
+
+        </androidx.cardview.widget.CardView>
+
+    </LinearLayout>
+</ScrollView>
+AndroidManifest.xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.smsapp">
+
+    <!-- SMS Permissions -->
+    <uses-permission android:name="android.permission.SEND_SMS"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <uses-permission android:name="android.permission.READ_SMS"/>
+
+    <application
+        android:allowBackup="true"
+        android:label="SMS App"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+    </application>
+</manifest>
+

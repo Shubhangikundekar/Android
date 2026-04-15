@@ -1,0 +1,203 @@
+Slip 20
+Q.1
+activity_main.xml (Layout for Image Slideshow) 
+<?xml version="1.0" encoding="utf-8"?> 
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"  android:layout_width="match_parent" 
+ android:layout_height="match_parent" 
+ android:orientation="vertical" 
+ android:gravity="center" 
+ android:padding="20dp"> 
+ <ViewFlipper 
+ android:id="@+id/viewFlipper" 
+ android:layout_width="match_parent" 
+ android:layout_height="300dp" 
+ android:autoStart="false" 
+ android:flipInterval="2000"> 
+ <ImageView 
+ android:layout_width="match_parent" 
+ android:layout_height="match_parent" 
+ android:scaleType="fitCenter" 
+ android:src="@drawable/image1" /> 
+ <ImageView 
+ android:layout_width="match_parent" 
+ android:layout_height="match_parent" 
+ android:scaleType="fitCenter" 
+ android:src="@drawable/image2" /> 
+ <ImageView 
+ android:layout_width="match_parent" 
+ android:layout_height="match_parent" 
+ android:scaleType="fitCenter" 
+ android:src="@drawable/image3" /> 
+ </ViewFlipper>
+ <Button 
+ android:id="@+id/btnPrev" 
+ android:layout_width="wrap_content" 
+ android:layout_height="wrap_content" 
+ android:text="Previous" 
+ android:layout_marginTop="20dp"/> 
+ <Button 
+ android:id="@+id/btnNext" 
+ android:layout_width="wrap_content" 
+ android:layout_height="wrap_content" 
+ android:text="Next" 
+ android:layout_marginTop="10dp"/> 
+</LinearLayout> 
+3. MainActivity.java (Handling the Slide Logic) 
+package com.example.slideshowapp; 
+import android.os.Bundle; 
+import android.view.Menu; 
+import android.view.MenuInflater; 
+import android.view.MenuItem; 
+import android.widget.Button; 
+import android.widget.Toast; 
+import android.widget.ViewFlipper; 
+import androidx.appcompat.app.AppCompatActivity; 
+public class MainActivity extends AppCompatActivity {  private ViewFlipper viewFlipper; 
+ @Override 
+ protected void onCreate(Bundle savedInstanceState) {  super.onCreate(savedInstanceState); 
+ setContentView(R.layout.activity_main); 
+ viewFlipper = findViewById(R.id.viewFlipper); 
+ Button btnPrev = findViewById(R.id.btnPrev); 
+ Button btnNext = findViewById(R.id.btnNext); 
+ btnPrev.setOnClickListener(v -> viewFlipper.showPrevious());  btnNext.setOnClickListener(v -> viewFlipper.showNext());  }
+ @Override 
+ public boolean onCreateOptionsMenu(Menu menu) { 
+ MenuInflater inflater = getMenuInflater(); 
+ inflater.inflate(R.menu.menu_main, menu); 
+ return true; 
+ } 
+ @Override 
+ public boolean onOptionsItemSelected(MenuItem item) { 
+ if (item.getItemId() == R.id.menuSlide) { 
+ viewFlipper.setAutoStart(true); 
+ viewFlipper.startFlipping(); 
+ Toast.makeText(this, "Slideshow Started!", Toast.LENGTH_SHORT).show();  return true; 
+ } 
+ return super.onOptionsItemSelected(item); 
+ } 
+} 
+4. menu_main.xml (Slide Menu Option) 
+<?xml version="1.0" encoding="utf-8"?> 
+<menu xmlns:android="http://schemas.android.com/apk/res/android">  <item 
+ android:id="@+id/menuSlide" 
+ android:title="Slide" 
+ android:showAsAction="always"/> 
+</menu> 
+4. Add Sample Images 
+Add 3 images (image1.png, image2.png, image3.png) inside the res/drawable folder. 
+
+
+
+
+Q.2
+Demonstrate array adapter using list view to display the list of contry
+MainActivity.java
+// MainActivity.java
+package com.example.countrylist;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    ListView listView;
+
+    // Array of country names (data source for ArrayAdapter)
+    String[] countries = {
+        "Afghanistan", "Argentina", "Australia", "Brazil", "Canada",
+        "China", "Denmark", "Egypt", "France", "Germany",
+        "India", "Indonesia", "Italy", "Japan", ,
+        "Mexico", "Nepal", "New Zealand"
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        // Step 1: Get reference to ListView
+        listView = findViewById(R.id.listView);
+
+        // Step 2: Create ArrayAdapter
+        // Parameters: Context, row layout (built-in), data array
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+            this,                                    // Context
+            android.R.layout.simple_list_item_1,     // Built-in single TextView row layout
+            countries                                // String array as data source
+        );
+
+        // Step 3: Attach adapter to ListView
+        listView.setAdapter(adapter);
+
+        // Step 4: Handle single item click
+        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view,
+                                    int position, long id) {
+                String selected = countries[position];
+                Toast.makeText(
+                    MainActivity.this,
+                    "Selected: " + selected,
+                    Toast.LENGTH_SHORT
+                ).show();
+            }
+        });
+
+        // Step 5: Handle long press on item
+        listView.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(AdapterView<?> parent, View view,
+                                           int position, long id) {
+                Toast.makeText(
+                    MainActivity.this,
+                    "Position " + (position + 1) + ": " + countries[position],
+                    Toast.LENGTH_LONG
+                ).show();
+                return true; // consume the event
+            }
+        });
+    }
+}
+
+
+
+
+
+ManiActivity.xml
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/activity_main.xml -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FAFAFA">
+
+    <!-- Header / Title Bar -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:text="Countries of the World"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:background="#1565C0" />
+
+    <!-- ListView fills remaining screen height -->
+    <ListView
+        android:id="@+id/listView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="#E0E0E0"
+        android:dividerHeight="1dp" />
+
+</LinearLayout>

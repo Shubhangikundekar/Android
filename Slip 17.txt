@@ -1,0 +1,543 @@
+Slip 17
+Q.1
+MainActivity.java
+package com.example.phonecall;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText editTextPhone;
+    Button btnCall;
+    private static final int CALL_PERMISSION_CODE = 1;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        editTextPhone = findViewById(R.id.editTextPhone);
+        btnCall       = findViewById(R.id.btnCall);
+
+        btnCall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String phoneNumber = editTextPhone.getText().toString().trim();
+
+                if (phoneNumber.isEmpty()) {
+                    Toast.makeText(MainActivity.this,
+                            "Please enter a phone number", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                // Check if CALL_PHONE permission is granted
+                if (ContextCompat.checkSelfPermission(MainActivity.this,
+                        Manifest.permission.CALL_PHONE)
+                        == PackageManager.PERMISSION_GRANTED) {
+                    makeCall(phoneNumber);
+                } else {
+                    // Request permission
+                    ActivityCompat.requestPermissions(MainActivity.this,
+                            new String[]{Manifest.permission.CALL_PHONE},
+                            CALL_PERMISSION_CODE);
+                }
+            }
+        });
+    }
+
+    private void makeCall(String phoneNumber) {
+        Intent intent = new Intent(Intent.ACTION_CALL);
+        intent.setData(Uri.parse("tel:" + phoneNumber));
+        startActivity(intent);
+    }
+
+    // Handle permission result
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == CALL_PERMISSION_CODE) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                String phoneNumber = editTextPhone.getText().toString().trim();
+                makeCall(phoneNumber);
+            } else {
+                Toast.makeText(this,
+                        "Permission Denied! Cannot make call.", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+}
+activity_main.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="#F5F5F5">
+
+    <!-- Title -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="📞 Phone Call App"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="#1565C0"
+        android:layout_marginBottom="40dp"/>
+
+    <!-- Phone Number Input -->
+    <EditText
+        android:id="@+id/editTextPhone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Phone Number"
+        android:inputType="phone"
+        android:textSize="18sp"
+        android:padding="12dp"
+        android:backgroundTint="#1565C0"
+        android:layout_marginBottom="24dp"/>
+
+    <!-- Call Button -->
+    <Button
+        android:id="@+id/btnCall"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="📞  CALL"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#1565C0"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:padding="14dp"/>
+
+</LinearLayout>
+AndroidManifest.xml 
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.phonecall">
+
+    <!-- Required Permission for making calls -->
+    <uses-permission android:name="android.permission.CALL_PHONE"/>
+
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+
+        <activity android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+    </application>
+</manifest>
+
+
+Q.2
+Android application demonstrating a Spinner
+MainActivity.java
+package com.example.spinnerdialog;
+
+import android.app.Dialog;
+import android.os.Bundle;
+import android.view.View;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    Button btnShowSpinner;
+
+    // Data
+    String[] names = {"Number 1", "Number 2", "Number 3", "Number 4", "Number 5"};
+    String[] descs = {
+        "This is Description of 1",
+        "This is Description of 2",
+        "This is Description of 3",
+        "This is Description of 4",
+        "This is Description of 5"
+    };
+    int[] images = {
+        R.drawable.img1,
+        R.drawable.img2,
+        R.drawable.img3,
+        R.drawable.img4,
+        R.drawable.img5
+    };
+
+    // Pre-checked items (index 0, 2, 3 are checked like in screenshot)
+    boolean[] checkedItems = {true, false, true, true, false};
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        btnShowSpinner = findViewById(R.id.btnShowSpinner);
+
+        btnShowSpinner.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showSpinnerDialog();
+            }
+        });
+    }
+
+    private void showSpinnerDialog() {
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_spinner);
+        dialog.getWindow().setLayout(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        dialog.setCancelable(true);
+
+        EditText etSearch   = dialog.findViewById(R.id.etSearch);
+        ListView listView   = dialog.findViewById(R.id.listViewItems);
+        Button   btnDone    = dialog.findViewById(R.id.btnDone);
+
+        // Adapter
+        SpinnerItemAdapter adapter = new SpinnerItemAdapter(
+                this, names, descs, images, checkedItems
+        );
+        listView.setAdapter(adapter);
+
+        // Search filter
+        etSearch.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                adapter.getFilter().filter(s);
+            }
+            @Override public void afterTextChanged(android.text.Editable s) {}
+        });
+
+        // Toggle check on item click
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            checkedItems[adapter.getActualIndex(position)] =
+                    !checkedItems[adapter.getActualIndex(position)];
+            adapter.notifyDataSetChanged();
+        });
+
+        // Done button
+        btnDone.setOnClickListener(v -> {
+            List<String> selected = new ArrayList<>();
+            for (int i = 0; i < names.length; i++) {
+                if (checkedItems[i]) selected.add(names[i]);
+            }
+            String msg = selected.isEmpty()
+                    ? "No items selected"
+                    : "Selected: " + selected.toString();
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+}
+SpinnerItemAdapter.java
+package com.example.spinnerdialog;
+
+import android.content.Context;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.CheckBox;
+import android.widget.Filter;
+import android.widget.Filterable;
+import android.widget.ImageView;
+import android.widget.TextView;
+import java.util.ArrayList;
+import java.util.List;
+
+public class SpinnerItemAdapter extends ArrayAdapter<String> implements Filterable {
+
+    private final Context     context;
+    private final String[]    allNames;
+    private final String[]    allDescs;
+    private final int[]       allImages;
+    private final boolean[]   checkedItems;
+
+    // Filtered lists
+    private List<String> filteredNames;
+    private List<String> filteredDescs;
+    private List<Integer> filteredImages;
+    private List<Integer> filteredIndices; // tracks original index for checkbox state
+
+    public SpinnerItemAdapter(Context context, String[] names, String[] descs,
+                              int[] images, boolean[] checkedItems) {
+        super(context, 0, names);
+        this.context      = context;
+        this.allNames     = names;
+        this.allDescs     = descs;
+        this.allImages    = images;
+        this.checkedItems = checkedItems;
+
+        // Initialize filtered = all
+        resetFilter();
+    }
+
+    private void resetFilter() {
+        filteredNames   = new ArrayList<>();
+        filteredDescs   = new ArrayList<>();
+        filteredImages  = new ArrayList<>();
+        filteredIndices = new ArrayList<>();
+        for (int i = 0; i < allNames.length; i++) {
+            filteredNames.add(allNames[i]);
+            filteredDescs.add(allDescs[i]);
+            filteredImages.add(allImages[i]);
+            filteredIndices.add(i);
+        }
+    }
+
+    public int getActualIndex(int filteredPosition) {
+        return filteredIndices.get(filteredPosition);
+    }
+
+    @Override
+    public int getCount() {
+        return filteredNames.size();
+    }
+
+    @Override
+    public View getView(int position, View convertView, ViewGroup parent) {
+        ViewHolder holder;
+
+        if (convertView == null) {
+            convertView = LayoutInflater.from(context)
+                    .inflate(R.layout.item_spinner, parent, false);
+            holder            = new ViewHolder();
+            holder.ivImage    = convertView.findViewById(R.id.ivItemImage);
+            holder.tvName     = convertView.findViewById(R.id.tvItemName);
+            holder.tvDesc     = convertView.findViewById(R.id.tvItemDesc);
+            holder.checkBox   = convertView.findViewById(R.id.checkBoxItem);
+            convertView.setTag(holder);
+        } else {
+            holder = (ViewHolder) convertView.getTag();
+        }
+
+        int actualIndex = filteredIndices.get(position);
+        holder.ivImage.setImageResource(filteredImages.get(position));
+        holder.tvName.setText(filteredNames.get(position));
+        holder.tvDesc.setText(filteredDescs.get(position));
+        holder.checkBox.setChecked(checkedItems[actualIndex]);
+
+        // Prevent checkbox click consuming list click
+        holder.checkBox.setClickable(false);
+        holder.checkBox.setFocusable(false);
+
+        return convertView;
+    }
+
+    @Override
+    public Filter getFilter() {
+        return new Filter() {
+            @Override
+            protected FilterResults performFiltering(CharSequence constraint) {
+                FilterResults results = new FilterResults();
+                List<String>  fNames   = new ArrayList<>();
+                List<String>  fDescs   = new ArrayList<>();
+                List<Integer> fImages  = new ArrayList<>();
+                List<Integer> fIndices = new ArrayList<>();
+
+                if (constraint == null || constraint.length() == 0) {
+                    for (int i = 0; i < allNames.length; i++) {
+                        fNames.add(allNames[i]);
+                        fDescs.add(allDescs[i]);
+                        fImages.add(allImages[i]);
+                        fIndices.add(i);
+                    }
+                } else {
+                    String query = constraint.toString().toLowerCase().trim();
+                    for (int i = 0; i < allNames.length; i++) {
+                        if (allNames[i].toLowerCase().contains(query)
+                                || allDescs[i].toLowerCase().contains(query)) {
+                            fNames.add(allNames[i]);
+                            fDescs.add(allDescs[i]);
+                            fImages.add(allImages[i]);
+                            fIndices.add(i);
+                        }
+                    }
+                }
+
+                results.values = new Object[]{fNames, fDescs, fImages, fIndices};
+                results.count  = fNames.size();
+                return results;
+            }
+
+            @SuppressWarnings("unchecked")
+            @Override
+            protected void publishResults(CharSequence constraint, FilterResults results) {
+                if (results.values != null) {
+                    Object[] data = (Object[]) results.values;
+                    filteredNames   = (List<String>)  data[0];
+                    filteredDescs   = (List<String>)  data[1];
+                    filteredImages  = (List<Integer>) data[2];
+                    filteredIndices = (List<Integer>) data[3];
+                }
+                notifyDataSetChanged();
+            }
+        };
+    }
+
+    static class ViewHolder {
+        ImageView ivImage;
+        TextView  tvName;
+        TextView  tvDesc;
+        CheckBox  checkBox;
+    }
+}
+activity_main.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#EEEEEE"
+    android:padding="24dp">
+
+    <Button
+        android:id="@+id/btnShowSpinner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Show Single Choice Spinner"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#009688"
+        android:textStyle="bold"
+        android:padding="14dp"/>
+
+</LinearLayout>
+dialog_spinner.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#FFFFFF">
+
+    <!-- Dialog Title Bar -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Spinner Dialog"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:padding="16dp"
+        android:background="#E91E8C"/>
+
+    <!-- Search Box -->
+    <EditText
+        android:id="@+id/etSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="🔍 Type here to search..."
+        android:padding="12dp"
+        android:layout_margin="10dp"
+        android:background="@drawable/search_bg"
+        android:textSize="14sp"/>
+
+    <!-- List of Items -->
+    <ListView
+        android:id="@+id/listViewItems"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:divider="#EEEEEE"
+        android:dividerHeight="1dp"/>
+
+    <!-- Done Button -->
+    <Button
+        android:id="@+id/btnDone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="DONE"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#E91E8C"
+        android:textStyle="bold"
+        android:layout_gravity="center"
+        android:layout_margin="12dp"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"/>
+
+</LinearLayout>
+item_spinner.xml 
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:padding="10dp"
+    android:background="?android:attr/selectableItemBackground">
+
+    <!-- Circular Image -->
+    <ImageView
+        android:id="@+id/ivItemImage"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:scaleType="centerCrop"
+        android:background="@drawable/circle_bg"
+        android:clipToOutline="true"
+        android:layout_marginEnd="12dp"/>
+
+    <!-- Name + Description -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvItemName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:textColor="#212121"
+            android:textSize="15sp"/>
+
+        <TextView
+            android:id="@+id/tvItemDesc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#757575"
+            android:textSize="12sp"/>
+    </LinearLayout>
+
+    <!-- CheckBox -->
+    <CheckBox
+        android:id="@+id/checkBoxItem"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:buttonTint="#E91E8C"
+        android:focusable="false"
+        android:clickable="false"/>
+
+</LinearLayout>

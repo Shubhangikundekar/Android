@@ -1,0 +1,133 @@
+Slip3
+Q.1 Change text clr,size and style on button click
+Activity_main.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/txtCollege"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ABC College"
+        android:textSize="20sp"
+        android:textStyle="normal"/>
+
+    <Button
+        android:id="@+id/btnChange"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Change Style"
+        android:layout_marginTop="20dp"/>
+</LinearLayout>
+
+MainActivity.java
+package com.example.myapp;
+
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    TextView txt;
+    Button btn;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        txt = findViewById(R.id.txtCollege);
+        btn = findViewById(R.id.btnChange);
+
+        btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                txt.setTextColor(Color.RED);
+                txt.setTextSize(30);
+                txt.setTypeface(null, Typeface.BOLD_ITALIC);
+            }
+        });
+    }
+}
+
+Q2.find factorial 
+activity_main.xml
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/edtNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter Number"
+        android:inputType="number"/>
+
+    <Button
+        android:id="@+id/btnFactorial"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Find Factorial"
+        android:layout_marginTop="20dp"/>
+</LinearLayout>
+
+MainActivity.java
+package com.example.myapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText edt;
+    Button btn;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        edt = findViewById(R.id.edtNumber);
+        btn = findViewById(R.id.btnFactorial);
+
+        btn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                int num = Integer.parseInt(edt.getText().toString());
+                int fact = 1;
+
+                for(int i = 1; i <= num; i++){
+                    fact *= i;
+                }
+
+                AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
+                builder.setTitle("Result");
+                builder.setMessage("Factorial is: " + fact);
+                builder.setPositiveButton("OK", null);
+                builder.show();
+            }
+        });
+    }
+}
+
+
+

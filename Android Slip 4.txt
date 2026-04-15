@@ -1,0 +1,220 @@
+Slip 4
+Q.1Arithmetic operations
+Activity_main.xml
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <EditText
+        android:id="@+id/num1"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="Enter Number 1"
+        android:inputType="number"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <EditText
+        android:id="@+id/num2"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:hint="Enter Number 2"
+        android:inputType="number"
+        app:layout_constraintTop_toBottomOf="@id/num1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <Button
+        android:id="@+id/add"
+        android:text="Add"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/num2"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <Button
+        android:id="@+id/sub"
+        android:text="Sub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/num2"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <Button
+        android:id="@+id/mul"
+        android:text="Mul"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/add"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+    <Button
+        android:id="@+id/div"
+        android:text="Div"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/sub"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <TextView
+        android:id="@+id/result"
+        android:text="Result"
+        android:textSize="20sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/mul"
+        app:layout_constraintStart_toStartOf="parent"/>
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+MainActivity.java
+package com.example.myapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText n1, n2;
+    Button add, sub, mul, div;
+    TextView res;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        n1 = findViewById(R.id.num1);
+        n2 = findViewById(R.id.num2);
+        add = findViewById(R.id.add);
+        sub = findViewById(R.id.sub);
+        mul = findViewById(R.id.mul);
+        div = findViewById(R.id.div);
+        res = findViewById(R.id.result);
+
+        add.setOnClickListener(v -> {
+            int a = Integer.parseInt(n1.getText().toString());
+            int b = Integer.parseInt(n2.getText().toString());
+            res.setText("Result: " + (a + b));
+        });
+
+        sub.setOnClickListener(v -> {
+            int a = Integer.parseInt(n1.getText().toString());
+            int b = Integer.parseInt(n2.getText().toString());
+            res.setText("Result: " + (a - b));
+        });
+
+        mul.setOnClickListener(v -> {
+            int a = Integer.parseInt(n1.getText().toString());
+            int b = Integer.parseInt(n2.getText().toString());
+            res.setText("Result: " + (a * b));
+        });
+
+        div.setOnClickListener(v -> {
+            int a = Integer.parseInt(n1.getText().toString());
+            int b = Integer.parseInt(n2.getText().toString());
+            res.setText("Result: " + (a / b));
+        });
+    }
+}
+
+Q.2 Notification + Second acitivity
+MainActivity.java
+package com.example.myapp;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.*;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class MainActivity extends AppCompatActivity {
+
+    EditText n1, n2;
+    Button add, sub, mul, div;
+    TextView res;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        n1 = findViewById(R.id.num1);
+        n2 = findViewById(R.id.num2);
+        add = findViewById(R.id.add);
+        sub = findViewById(R.id.sub);
+        mul = findViewById(R.id.mul);
+        div = findViewById(R.id.div);
+        res = findViewById(R.id.result);
+
+        add.setOnClickListener(v -> {
+            int a = Integer.parseInt(n1.getText().toString());
+            int b = Integer.parseInt(n2.getText().toString());
+            res.setText("Result: " + (a + b));
+        });
+
+        sub.setOnClickListener(v -> {
+            int a = Integer.parseInt(n1.getText().toString());
+            int b = Integer.parseInt(n2.getText().toString());
+            res.setText("Result: " + (a - b));
+        });
+
+        mul.setOnClickListener(v -> {
+            int a = Integer.parseInt(n1.getText().toString());
+            int b = Integer.parseInt(n2.getText().toString());
+            res.setText("Result: " + (a * b));
+        });
+
+        div.setOnClickListener(v -> {
+            int a = Integer.parseInt(n1.getText().toString());
+            int b = Integer.parseInt(n2.getText().toString());
+            res.setText("Result: " + (a / b));
+        });
+    }
+}
+
+
+
+SecondActivity.java
+package com.example.myapp;
+
+import android.os.Bundle;
+import android.widget.TextView;
+import androidx.appcompat.app.AppCompatActivity;
+
+public class SecondActivity extends AppCompatActivity {
+
+    TextView txt;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_second);
+
+        txt = findViewById(R.id.textView);
+
+        String msg = getIntent().getStringExtra("msg");
+        txt.setText(msg);
+    }
+}
+
+
+activity_second.xml
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center">
+
+    <TextView
+        android:id="@+id/textView"
+        android:text="Message"
+        android:textSize="20sp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+</LinearLayout>
+
